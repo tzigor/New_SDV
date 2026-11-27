@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ComCtrls, DateUtils,
-  Utils, UserTypes, TffObjects, StrUtils;
+  Utils, UserTypes, TffObjects, StrUtils, SIBRParam, LCLType;
 
 function BinDbParser(Tff_Ver: Byte): TFrameRecords;
 
@@ -19,6 +19,26 @@ var
     FullDateTime  : TDateTime;
     TffFrames     : TTffFrames;
     isEnergiya    : Boolean;
+
+function GetParamValue(SourceStr: String): String;
+var EqualPos: Integer;
+begin
+  EqualPos := Pos('=', SourceStr);
+  if EqualPos > 0 then
+     Result := Copy(SourceStr, EqualPos + 1, Length(SourceStr) - EqualPos)
+  else
+     Result := '';
+end;
+
+function GetParamName(SourceStr: String): String;
+var EqualPos: Integer;
+begin
+  EqualPos := Pos('=', SourceStr);
+  if EqualPos > 0 then
+     Result := Copy(SourceStr, 1, EqualPos - 1)
+  else
+     Result := '';
+end;
 
 function FindStartDate(Parameter: String; var DateTime: TDateTime): Boolean;
 begin
@@ -180,7 +200,7 @@ begin
       case ChannelsList[i].RepCode of
         'F4': begin
                 Move(Bytes[DataOffset], F4, 4);
-                if i = 0 then begin  { if TIME channel }
+                if (i = 0) And Not (CurrentTFFVersion = TFF_V40_F8) then begin  { if TIME channel }
                    FullDateTime:= IncSecond(FullDateTime, Round((F4 - TimeShift) * 100));
                    TffFrames.AddRecord(FullDateTime, TffStructure.GetDataChannelSize, TffStructure.GetTFFDataChannels);
                    IncDataOffset(4);
@@ -188,25 +208,21 @@ begin
                 else begin
                    TffFrames.AddData(ChannelsList[i].Offset, F4);
                    if (F4 = -999.25) or (wSamples = 1) then IncDataOffset(4)
-                   else
-                     IncDataOffset(4 * wSamples);
+                   else IncDataOffset(4 * wSamples);
                 end;
               end;
         'F8': begin
-
                 Move(Bytes[DataOffset], F8, 8);
-                if i = 0 then begin  { if TIME channel }
-                   FullDateTime:= IncSecond(FullDateTime, Round((F8 - TimeShift)));
+                if (i = 0) And (CurrentTFFVersion = TFF_V40_F8) then begin  { if TIME channel }
+                   FullDateTime:= IncSecond(FullDateTime, Round(F8));
                    TffFrames.AddRecord(FullDateTime, TffStructure.GetDataChannelSize, TffStructure.GetTFFDataChannels);
-                   IncDataOffset(8);
+                   Inc(DataOffset, 8);
                 end
                 else begin
-                   TffFrames.AddDataDouble(ChannelsList[i].Offset, F8);
+                   TffFrames.AddData(ChannelsList[i].Offset, F8);
                    if (F8 = -999.25) or (wSamples = 1) then IncDataOffset(8)
-                   else
-                     IncDataOffset(8 * wSamples);
-                end;
-
+                   else IncDataOffset(8 * wSamples);
+                end
               end;
         'I1': begin
                 I1:= ReadCurrentByte;
@@ -249,7 +265,6 @@ begin
               end
       end;
    end;
-   IncDataOffset(1);
 end;
 
 function BinDbParser(Tff_Ver: Byte): TFrameRecords;
@@ -265,6 +280,8 @@ var
     ChannelCount    : Integer = 0;
     FS              : TextFile;
     FrameLength     : Word = 0;
+    isSIBR          : Boolean = false;
+    pStr            : PChar;
 
 begin
   AssignFile(FS, 'SDVDebugFile.txt');
@@ -278,6 +295,9 @@ begin
   ProgressInit(100, 'Loading file');
   PrevPercent:= 0;
   ParamChannels:= TStringList.Create;
+  CalData:= Nil;
+  CalSerial:= 0;
+  TFFSerial:= 0;
   repeat
      RecordLength:= GetRecordLength();
      RecordType:= Chr(ReadCurrentByte);
@@ -285,6 +305,9 @@ begin
          case RecordType of
             'P': begin
                     NewParameter:= DataToStr(RecordLength);
+                    if (UpCase(GetParamName(NewParameter)) = 'TOOLID TYPE') And (UpCase(GetParamValue(NewParameter)) = 'SIBR')
+                       then isSIBR:= True;
+                    if UpCase(GetParamName(NewParameter)) = 'SERIAL NUMBER' then TFFSerial:= StrToInt(GetParamValue(NewParameter));
                     if LeftStr(NewParameter, 3) = 'FFV' then CurrentTFFVersion:= StrToInt(MidStr(NewParameter, 6, 1));
                     if NPos('DVD6', NewParameter, 1) > 0 then
                       isEcoscope:= True;
@@ -312,7 +335,17 @@ begin
                     else ParseFrame(RecordLength);
                     Inc(FrameCount);
                  end;
-            'B': IncDataOffset(RecordLength);
+            'B': begin
+                    if (RecordLength = 1069) or (RecordLength = 2519) or (RecordLength = 1053) then begin
+                       SetLength(CalData, RecordLength);
+                       CalDataOffset:= DataOffset;
+                       Move(Bytes[CalDataOffset], CalData[0], RecordLength);
+                       ParseCalData();
+                       pStr:= PChar('Tool serial number (' + IntToStr(TFFSerial) + ') and calibration serial number (' + IntToStr(CalSerial) + ') are not equal!');
+                       if CalSerial <> TFFSerial then Application.MessageBox(pStr, 'Warning', MB_OK + MB_ICONWARNING);
+                    end;
+                    IncDataOffset(RecordLength);
+                 end;
             'S': IncDataOffset(RecordLength);
          else ErrorCode:= WRONG_FILE_FORMAT;
          end;

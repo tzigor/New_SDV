@@ -79,6 +79,11 @@ begin
             if IsNan(F4) then Result:= False
             else if (F4 = -999.25) then Result:= False
                  else Value:= F4;
+
+            if CurrentSourceType = 2 then begin
+              if (F4 = -999.25) or (F4 = 65535) or (F4 = 255) or (F4 = 127) or (F4 = 32767) or (F4 = 4294967295) or (F4 = 2147483647) then Result:= False
+            end;
+
           end;
     'F8': begin
             Move(Frame.Data[Offset], F8, 8);
@@ -187,11 +192,14 @@ begin
   end;
 
   ValidValue:= True;
+  if Name in CondResChannels then ResParameter:= True
+  else ResParameter:= False;
   for i:=0 to FramesCount - 1 do begin
     if (i Mod FastModeDivider) = 0 then begin
 
       if Name in CondChannels then Value:= GetSonde(SelectedSource, Name, i)
       else if Name in CondCompChannels then Value:= GetCompSonde(SelectedSource, Name, i)
+           else if Name in CondResChannels then Value:= GetResRT(SelectedSource, Name, i)
            else begin
               if isAplitude Or isPhaseShift then begin
                   ValidValue:= GetChannelValue(DataSources[SelectedSource].TFFDataChannels,
@@ -218,16 +226,18 @@ begin
              if App.ByTymeCh.Checked then begin
                 if (DataSources[SelectedSource].FrameRecords[i].DateTime >= App.StartChartsFrom.DateTime) And
                    (DataSources[SelectedSource].FrameRecords[i].DateTime <= App.EndPoint.DateTime) then begin
-                   if (DataSources[SelectedSource].FrameRecords[i].DateTime >= PrevDateTime) Or Not App.RTCBugs.Checked then begin
+                   //if (DataSources[SelectedSource].FrameRecords[i].DateTime >= PrevDateTime) Or Not App.RTCBugs.Checked then begin
+                   if true then begin
                       if (Value <> +infinity) And (Value <> -infinity) And (Value <> ParameterError)then begin
-                         if DataSources[SelectedSource].FrameRecords[i].DateTime = PrevDateTime then begin
+                         //if DataSources[SelectedSource].FrameRecords[i].DateTime = PrevDateTime then begin
+                         if true then begin
                             if (Name = 'BHP') And (ShowChannelForm.BHPtoPSI.Checked) then Value:= Value * 14.696;
-                            LineSerie.AddXY(IncMilliSecond(DataSources[SelectedSource].FrameRecords[i].DateTime, AddMilliSeconds), Value, Sticker);
+                            LineSerie.AddXY(IncMilliSecond(IncHour(DataSources[SelectedSource].FrameRecords[i].DateTime, App.LocalTime.Value), AddMilliSeconds), Value, Sticker);
                             Inc(AddMilliSeconds, 200)
                          end
                          else begin
                             if (Name = 'BHP') And (ShowChannelForm.BHPtoPSI.Checked) then Value:= Value * 14.696;
-                            LineSerie.AddXY(DataSources[SelectedSource].FrameRecords[i].DateTime, Value, Sticker);
+                            LineSerie.AddXY(IncHour(DataSources[SelectedSource].FrameRecords[i].DateTime, App.LocalTime.Value), Value, Sticker);
                             AddMilliSeconds:= 200;
                          end;
                       end;
@@ -331,6 +341,7 @@ begin
    Chart.AxisList[0].Range.UseMin:= False;
    Chart.AxisList[0].Range.UseMax:= False;
    Chart.AxisList[0].Inverted:= False;
+   Chart.AxisList[0].Marks.Format:='%0.2f';
    Chart.AxisList[1].Inverted:= False;
 
    GetLogarithmTransform(GetChartNumber(Chart.Name)).Enabled:= False;

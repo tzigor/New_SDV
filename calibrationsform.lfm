@@ -1,0 +1,27 @@
+object CalibrationForm: TCalibrationForm
+  Left = 4946
+  Height = 1104
+  Top = -542
+  Width = 447
+  Caption = 'Calibration'
+  ClientHeight = 1104
+  ClientWidth = 447
+  DesignTimePPI = 144
+  LCLVersion = '4.2.0.0'
+  object CalibrationList: TMemo
+    Left = 8
+    Height = 1040
+    Top = 8
+    Width = 436
+    Anchors = [akTop, akLeft, akRight, akBottom]
+    BorderStyle = bsNone
+    Font.CharSet = ANSI_CHARSET
+    Font.Height = -18
+    Font.Name = 'Segoe UI'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    ParentFont = False
+    ScrollBars = ssVertical
+    TabOrder = 0
+  end
+end

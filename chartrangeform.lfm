@@ -1,0 +1,9 @@
+object ChartRangeForm: TChartRangeForm
+  Left = 4852
+  Height = 449
+  Top = -395
+  Width = 547
+  Caption = 'ChartRangeForm'
+  DesignTimePPI = 144
+  LCLVersion = '4.2.0.0'
+end

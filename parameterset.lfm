@@ -1,7 +1,7 @@
 object ParamSetFrm: TParamSetFrm
-  Left = 4709
+  Left = 4237
   Height = 610
-  Top = -788
+  Top = -583
   Width = 291
   BorderIcons = [biSystemMenu]
   Caption = 'Parameter set'

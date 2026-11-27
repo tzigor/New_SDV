@@ -1,12 +1,12 @@
 object LogicChannelForm: TLogicChannelForm
-  Left = 5309
+  Left = 5249
   Height = 419
-  Top = -928
+  Top = -566
   Width = 381
   BorderIcons = [biMinimize, biMaximize]
   Caption = 'Logic channels'
-  ClientHeight = 419
-  ClientWidth = 381
+  ClientHeight = 0
+  ClientWidth = 0
   DesignTimePPI = 144
   FormStyle = fsStayOnTop
   Position = poMainFormCenter

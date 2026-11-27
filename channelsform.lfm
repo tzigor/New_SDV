@@ -1,11 +1,11 @@
 object ShowChannelForm: TShowChannelForm
-  Left = 4758
-  Height = 1103
-  Top = -921
+  Left = 4907
+  Height = 1104
+  Top = -496
   Width = 582
   BorderIcons = [biSystemMenu, biMaximize]
   Caption = 'Channels'
-  ClientHeight = 1103
+  ClientHeight = 1104
   ClientWidth = 582
   Color = clWhite
   Constraints.MinHeight = 1059
@@ -20,7 +20,7 @@ object ShowChannelForm: TShowChannelForm
   object CloseList: TBitBtn
     Left = 458
     Height = 38
-    Top = 1056
+    Top = 1057
     Width = 112
     Anchors = [akRight, akBottom]
     Caption = 'Close'
@@ -28,9 +28,9 @@ object ShowChannelForm: TShowChannelForm
     OnClick = CloseListClick
   end
   object DrawBtn: TBitBtn
-    Left = 12
+    Left = 8
     Height = 38
-    Top = 1056
+    Top = 1057
     Width = 100
     Anchors = [akLeft, akBottom]
     Caption = 'Draw'
@@ -156,6 +156,7 @@ object ShowChannelForm: TShowChannelForm
     MultiSelect = True
     Style = lbOwnerDrawFixed
     TabOrder = 6
+    OnClick = ChannelListClick
     OnDblClick = ChannelListDblClick
     OnDrawItem = ChannelListDrawItem
   end
@@ -165,7 +166,7 @@ object ShowChannelForm: TShowChannelForm
     Left = 324
     Height = 683
     Top = 324
-    Width = 242
+    Width = 246
     Anchors = [akTop, akLeft, akRight]
     BorderSpacing.Left = 9
     BorderSpacing.Bottom = 8
@@ -181,7 +182,7 @@ object ShowChannelForm: TShowChannelForm
   end
   object Splitter1: TSplitter
     Left = 315
-    Height = 716
+    Height = 717
     Top = 324
     Width = 9
     Align = alNone
@@ -202,7 +203,7 @@ object ShowChannelForm: TShowChannelForm
   object DrawGroupBtn: TButton
     Left = 120
     Height = 38
-    Top = 1056
+    Top = 1057
     Width = 112
     Anchors = [akLeft, akBottom]
     Caption = 'Draw group'
@@ -213,7 +214,7 @@ object ShowChannelForm: TShowChannelForm
     Left = 280
     Height = 38
     Hint = 'Save template'
-    Top = 1056
+    Top = 1057
     Width = 38
     Anchors = [akLeft, akBottom]
     ParentShowHint = False
@@ -253,7 +254,7 @@ object ShowChannelForm: TShowChannelForm
     Left = 328
     Height = 38
     Hint = 'Load template'
-    Top = 1056
+    Top = 1057
     Width = 38
     Anchors = [akLeft, akBottom]
     ParentShowHint = False
@@ -292,7 +293,7 @@ object ShowChannelForm: TShowChannelForm
     Left = 376
     Height = 38
     Hint = 'Import template'
-    Top = 1056
+    Top = 1057
     Width = 38
     Anchors = [akLeft, akBottom]
     ParentShowHint = False
@@ -356,7 +357,7 @@ object ShowChannelForm: TShowChannelForm
   object FindBox: TEdit
     Left = 16
     Height = 33
-    Top = 1016
+    Top = 1017
     Width = 308
     Anchors = [akLeft, akBottom]
     TabOrder = 12
@@ -364,10 +365,42 @@ object ShowChannelForm: TShowChannelForm
     OnChange = FindBoxChange
     OnClick = FindBoxClick
   end
-  object IniPropStorage1: TIniPropStorage
+  object SaveCalBtn: TButton
+    Left = 407
+    Height = 38
+    Top = 159
+    Width = 163
+    Anchors = [akTop, akRight]
+    Caption = 'Save Calibration'
+    TabOrder = 13
+    Visible = False
+    OnClick = SaveCalBtnClick
+  end
+  object LoadCalBtn: TButton
+    Left = 224
+    Height = 38
+    Top = 159
+    Width = 174
+    Anchors = [akTop, akRight]
+    Caption = 'Load Calibration'
+    TabOrder = 14
+    OnClick = LoadCalBtnClick
+  end
+  object ShowCalBtn: TToggleBox
+    Left = 392
+    Height = 38
+    Top = 1012
+    Width = 178
+    Anchors = [akRight, akBottom]
+    Caption = 'Show Calibration'
+    TabOrder = 15
+    OnChange = ShowCalBtnChange
+  end
+  object IniPropStorage3: TIniPropStorage
     StoredValues = <    
       item
       end>
+    IniFileName = 'Channels.ini'
     Left = 424
     Top = 592
   end

@@ -1,21 +1,25 @@
 object ChartOptionsForm: TChartOptionsForm
-  Left = 5697
-  Height = 478
-  Top = -755
+  Left = 4713
+  Height = 511
+  Top = -519
   Width = 480
   BorderIcons = [biSystemMenu]
   BorderStyle = bsSingle
   Caption = 'Chart Options'
-  ClientHeight = 478
+  ClientHeight = 511
   ClientWidth = 480
   Color = clWhite
   DesignTimePPI = 144
-  SessionProperties = 'LogBase.Value;IntervalCount.Value'
+  FormStyle = fsStayOnTop
+  Position = poDefaultPosOnly
+  SessionProperties = 'ExponentMarks.Checked;IntervalCount.Value;LogBase.Value;UseRangeChk.Checked;RangeMax.Value;RangeMin.Value'
   LCLVersion = '4.2.0.0'
+  OnActivate = FormActivate
+  OnPaint = FormPaint
   object Button1: TButton
-    Left = 344
+    Left = 352
     Height = 38
-    Top = 424
+    Top = 464
     Width = 112
     Caption = 'Close'
     TabOrder = 0
@@ -24,7 +28,7 @@ object ChartOptionsForm: TChartOptionsForm
   object LogarithmicChk: TCheckBox
     Left = 16
     Height = 29
-    Top = 15
+    Top = 16
     Width = 161
     Caption = 'Logarithmic scale'
     TabOrder = 1
@@ -144,8 +148,20 @@ object ChartOptionsForm: TChartOptionsForm
     TabOrder = 9
     OnChange = GChartBGColorChange
   end
-  object IniPropStorage1: TIniPropStorage
-    StoredValues = <>
+  object ExponentMarks: TCheckBox
+    Left = 16
+    Height = 29
+    Top = 424
+    Width = 152
+    Caption = 'Exponent Marks'
+    TabOrder = 10
+    OnChange = ExponentMarksChange
+  end
+  object IniPropStorage2: TIniPropStorage
+    StoredValues = <    
+      item
+      end>
+    IniFileName = 'Options.ini'
     Left = 312
     Top = 96
   end

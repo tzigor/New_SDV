@@ -39,7 +39,7 @@ function GetTypeLength(RepCode: String): Byte;
 
 implementation
 
-uses Main, channelsform, ParseBinDb;
+uses Main, channelsform, ParseBinDb, SIBRParam;
 
 function AddLidZeros(S: String; N: Byte): String;
 begin
@@ -106,8 +106,34 @@ var DataSource  : TDataSource;
 begin
    SetNavigation(NAVIGATION_OFF);
    DataSource.SourceName:= CurrentOpenedFile;
-   if FileType = BIN_DB_TYPE then DataSource.FrameRecords:= BinDbParser(3);
-   if FileType = CSV_TYPE then DataSource.FrameRecords:= CSVParser(4);
+   if FileType = BIN_DB_TYPE then begin
+      DataSource.SourceType:= 1; { Bin_Db file }
+      DataSource.FrameRecords:= BinDbParser(3);
+      if CalSerial > 0 then begin
+         DataSource.CalSerial:= CalSerial;
+         DataSource.TFFSerial:= TFFSerial;
+         DataSource.CalData:= CalData;
+         DataSource.CalDate:= CalDate;
+      end
+      else begin
+         DataSource.CalSerial:= 0;
+         DataSource.TFFSerial:= 0;
+      end;
+   end;
+   if FileType = CSV_TYPE then begin
+      DataSource.SourceType:= 2; { CSV file }
+      DataSource.FrameRecords:= CSVParser(4);
+      if CalSerial > 0 then begin
+         DataSource.CalSerial:= CalSerial;
+         DataSource.TFFSerial:= TFFSerial;
+         DataSource.CalData:= CalData;
+         DataSource.CalDate:= CalDate;
+      end
+      else begin
+         DataSource.CalSerial:= 0;
+         DataSource.TFFSerial:= 0;
+      end;
+   end;
    DataSource.TFFDataChannels:= TffStructure.GetTFFDataChannels;
    TffStructure.Done;
    if ErrorCode = NO_ERROR then begin
@@ -380,23 +406,30 @@ end;
 function SmartStrToDateTime(Str: String; var DateTime: TDateTime): Boolean;
 var UnixDateTime : LongInt;
 begin
-  Result:= True;
-  if Not TryStrToDateTime(Str, DateTime) then
-    if Not TryScanDateTime(Str, 'hh:mm:ss dd-mmm-yy', DateTime) then
-       if Not TryScanDateTime(Str, 'hh:mm:ss dd-mmm-yyyy', DateTime) then
-          if Not TryScanDateTime(Str, 'dd/mm/yy hh:mm:ss', DateTime) then
-             if Not TryScanDateTime(Str, 'dd/mm/yyyy hh:mm:ss', DateTime) then
-                if Not TryScanDateTime(Str, App.DateTimeFormat.Text, DateTime) then begin
-                   try
-                     TryStrToInt(Str, UnixDateTime);
-                     DateTime:= UnixToDateTime(UnixDateTime);
-                   except
-                     on E: EConvertError do begin
-                        DateTime:= 0;
-                        Result:= False;
-                     end;
-                   end;
-                end;
+   Result:= True;
+                       TryStrToInt(Str, UnixDateTime);
+                       DateTime:= UnixToDateTime(UnixDateTime);
+
+
+
+  //Result:= True;
+  //if Not TryStrToDateTime(Str, DateTime) then
+  //  if Not TryScanDateTime(Str, 'hh:mm:ss dd-mmm-yy', DateTime) then
+  //     if Not TryScanDateTime(Str, 'hh:mm:ss dd-mmm-yyyy', DateTime) then
+  //        if Not TryScanDateTime(Str, 'dd/mm/yy hh:mm:ss', DateTime) then
+  //           if Not TryScanDateTime(Str, 'dd/mm/yyyy hh:mm:ss', DateTime) then
+  //              if Not TryScanDateTime(Str, 'mm.dd.yyyy hh:mm:ss', DateTime) then
+  //                if Not TryScanDateTime(Str, App.DateTimeFormat.Text, DateTime) then begin
+  //                   try
+  //                     TryStrToInt(Str, UnixDateTime);
+  //                     DateTime:= UnixToDateTime(UnixDateTime);
+  //                   except
+  //                     on E: EConvertError do begin
+  //                        DateTime:= 0;
+  //                        Result:= False;
+  //                     end;
+  //                   end;
+  //                end;
 end;
 
 function GetMonthStr(aMonth: Byte): String;

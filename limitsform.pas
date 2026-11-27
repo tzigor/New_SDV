@@ -6,7 +6,10 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, Spin,
-  LineSerieUtils, ChartUtils;
+  LineSerieUtils, ChartUtils,  UserTypes, TASeries, TAGraph, TATypes, LCLType,
+  TAChartUtils, DateUtils, StrUtils, SIBRParam, uComplex,
+  Math, ExtCtrls, TAChartAxis, TACustomSource, TATransformations,
+  TAChartAggPas;
 
 type
 
@@ -45,11 +48,22 @@ begin
 end;
 
 procedure TLimitForm.OkBtnClick(Sender: TObject);
+var
+   dr : TDoubleRect;
+   Chart : TChart;
 begin
-  Inc(HorLineCount);
-  AddHorLineSerie(GetChart(SelectedChart), GetFreeHorizontalLine(), LimitForm.Minimum.Value);
-  Inc(HorLineCount);
-  AddHorLineSerie(GetChart(SelectedChart), GetFreeHorizontalLine(), LimitForm.Maximum.Value);
+  Chart:= GetChart(SelectedChart);
+
+  //Inc(HorLineCount);
+  //AddHorLineSerie(Chart, GetFreeHorizontalLine(), LimitForm.Minimum.Value);
+  //Inc(HorLineCount);
+  //AddHorLineSerie(Chart, GetFreeHorizontalLine(), LimitForm.Maximum.Value);
+
+  dr:= Chart.LogicalExtent;
+  dr.a.Y:= LimitForm.Minimum.Value;
+  dr.b.Y:= LimitForm.Maximum.Value;
+  Chart.LogicalExtent:= dr;
+
   LimitForm.Hide;
 end;
 

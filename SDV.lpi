@@ -175,6 +175,45 @@
         <ResourceBaseClass Value="Form"/>
         <UnitName Value="LogicChannels"/>
       </Unit>
+      <Unit>
+        <Filename Value="probemodel.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ProbeModel"/>
+      </Unit>
+      <Unit>
+        <Filename Value="p2cunit.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="P2CUnit"/>
+      </Unit>
+      <Unit>
+        <Filename Value="a2c_unit.pas"/>
+        <IsPartOfProject Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="calibrationsform.pas"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="CalibrationForm"/>
+        <HasResources Value="True"/>
+        <ResourceBaseClass Value="Form"/>
+        <UnitName Value="CalibrationsForm"/>
+      </Unit>
+      <Unit>
+        <Filename Value="probetoc.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ProbeToC"/>
+      </Unit>
+      <Unit>
+        <Filename Value="complexutils.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ComplexUtils"/>
+      </Unit>
+      <Unit>
+        <Filename Value="chartrangeform.pas"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="ChartRangeForm"/>
+        <ResourceBaseClass Value="Form"/>
+        <UnitName Value="ChartRangeForm"/>
+      </Unit>
     </Units>
     <Debugger>
       <ClassConfig Version="1">

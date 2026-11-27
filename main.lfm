@@ -1,14 +1,14 @@
 object App: TApp
-  Left = 3949
-  Height = 999
-  Top = -881
-  Width = 2146
-  Caption = 'Smart Data Viewer v2.3.6'
-  ClientHeight = 999
-  ClientWidth = 2146
+  Left = 4081
+  Height = 1020
+  Top = -359
+  Width = 2111
+  Caption = 'Smart Data Viewer v2.3.2'
+  ClientHeight = 1020
+  ClientWidth = 2111
   Color = clWhite
   DesignTimePPI = 144
-  SessionProperties = 'ExtHint.Checked;GChartBGColor.Selected;GLineStyleBox.PenStyle;GLineWidthBox.PenWidth;GPointerStyleBox.PointerStyle;GPointSizeBox.ItemIndex;HorLineColor.Selected;HorLineStyle.PenStyle;HorLineWidth.PenWidth;LabelColor.Selected;StartChartsFrom.Date;VertLineColor.Selected;VertLineStyle.PenStyle;VertLineWidth.PenWidth;DateTimeFormat.Text'
+  SessionProperties = 'DateTimeFormat.Text;ExtHint.Checked;GChartBGColor.Selected;GLineStyleBox.PenStyle;GLineWidthBox.PenWidth;GPointerStyleBox.PointerStyle;GPointSizeBox.ItemIndex;HorLineColor.Selected;HorLineStyle.PenStyle;HorLineWidth.PenWidth;LabelColor.Selected;LocalTime.Value;StartChartsFrom.Date;VertLineColor.Selected;VertLineStyle.PenStyle;VertLineWidth.PenWidth;OneChart_OneColor.Checked'
   LCLVersion = '4.2.0.0'
   WindowState = wsMaximized
   OnActivate = FormActivate
@@ -19,9 +19,9 @@ object App: TApp
   OnResize = FormResize
   object PageControl1: TPageControl
     Left = 0
-    Height = 999
+    Height = 1020
     Top = 0
-    Width = 2146
+    Width = 2111
     ActivePage = ChartPage
     Align = alClient
     DockSite = True
@@ -29,12 +29,12 @@ object App: TApp
     TabOrder = 0
     object ChartPage: TTabSheet
       Caption = 'Chart'
-      ClientHeight = 961
-      ClientWidth = 2138
+      ClientHeight = 982
+      ClientWidth = 2103
       object CloseApp: TBitBtn
-        Left = 2024
+        Left = 1989
         Height = 38
-        Top = 921
+        Top = 942
         Width = 112
         Anchors = [akRight, akBottom]
         Caption = 'Close'
@@ -52,7 +52,7 @@ object App: TApp
       object ProcessProgress: TProgressBar
         Left = 144
         Height = 22
-        Top = 937
+        Top = 958
         Width = 480
         Anchors = [akLeft, akBottom]
         TabOrder = 1
@@ -61,7 +61,7 @@ object App: TApp
       object ProcessLabel: TLabel
         Left = 0
         Height = 25
-        Top = 934
+        Top = 955
         Width = 125
         Anchors = [akLeft, akBottom]
         Caption = 'Process channel'
@@ -69,7 +69,7 @@ object App: TApp
         Visible = False
       end
       object HideLabel: TImage
-        Left = 516
+        Left = 528
         Height = 38
         Hint = 'Show labels'
         Top = 4
@@ -238,7 +238,7 @@ object App: TApp
         OnClick = AddChartClick
       end
       object ShowLabel: TImage
-        Left = 516
+        Left = 528
         Height = 38
         Hint = 'Hide labels'
         Top = 4
@@ -665,7 +665,7 @@ object App: TApp
         end
       end
       object FitY: TImage
-        Left = 456
+        Left = 472
         Height = 38
         Hint = 'Fit Y'
         Top = 4
@@ -707,7 +707,7 @@ object App: TApp
         OnClick = FitYClick
       end
       object FitX: TImage
-        Left = 408
+        Left = 400
         Height = 38
         Hint = 'Fit X'
         Top = 4
@@ -749,7 +749,7 @@ object App: TApp
         OnClick = FitXClick
       end
       object FitXY: TImage
-        Left = 360
+        Left = 352
         Height = 38
         Hint = 'Fit XY'
         Top = 4
@@ -808,24 +808,24 @@ object App: TApp
         TabOrder = 5
       end
       object ChartScrollBox: TScrollBox
-        Left = 0
-        Height = 869
+        Left = -4
+        Height = 890
         Top = 48
-        Width = 2136
+        Width = 2101
         HorzScrollBar.Page = 1046
-        VertScrollBar.Page = 656
+        VertScrollBar.Page = 671
         Anchors = [akTop, akLeft, akRight, akBottom]
-        ClientHeight = 865
-        ClientWidth = 2132
+        ClientHeight = 886
+        ClientWidth = 2097
         Color = clWhite
         ParentBackground = False
         ParentColor = False
         TabOrder = 6
         object Image1: TImage
           Left = 336
-          Height = 519
+          Height = 540
           Top = 137
-          Width = 1481
+          Width = 1446
           Anchors = [akTop, akLeft, akRight, akBottom]
           Picture.Data = {
             1754506F727461626C654E6574776F726B47726170686963B2C1000089504E47
@@ -2387,8 +2387,8 @@ object App: TApp
           AnchorSideBottom.Side = asrBottom
           Left = 0
           Height = 63
-          Top = 593
-          Width = 2135
+          Top = 608
+          Width = 2100
           AllowPanning = False
           AllowZoom = False
           AxisList = <          
@@ -2458,8 +2458,8 @@ object App: TApp
         object DateTimeLine: TChart
           Left = 0
           Height = 56
-          Top = 806
-          Width = 2135
+          Top = 827
+          Width = 2100
           AllowPanning = False
           AllowZoom = False
           AntialiasingMode = amOff
@@ -2524,10 +2524,10 @@ object App: TApp
           AnchorSideTop.Control = Splitter2
           AnchorSideBottom.Control = Splitter2
           AnchorSideBottom.Side = asrBottom
-          Left = 0
+          Left = 5
           Height = 76
-          Top = 495
-          Width = 2135
+          Top = 507
+          Width = 2100
           AllowPanning = False
           AllowZoom = False
           AxisList = <          
@@ -2594,8 +2594,8 @@ object App: TApp
           AnchorSideBottom.Side = asrBottom
           Left = 0
           Height = 76
-          Top = 409
-          Width = 2135
+          Top = 418
+          Width = 2100
           AllowPanning = False
           AllowZoom = False
           AxisList = <          
@@ -2661,8 +2661,8 @@ object App: TApp
           AnchorSideBottom.Side = asrBottom
           Left = 0
           Height = 84
-          Top = 322
-          Width = 2135
+          Top = 329
+          Width = 2100
           AllowPanning = False
           AllowZoom = False
           AxisList = <          
@@ -2728,8 +2728,8 @@ object App: TApp
           AnchorSideBottom.Side = asrBottom
           Left = 0
           Height = 84
-          Top = 233
-          Width = 2135
+          Top = 238
+          Width = 2100
           AllowPanning = False
           AllowZoom = False
           AxisList = <          
@@ -2795,8 +2795,8 @@ object App: TApp
           AnchorSideBottom.Side = asrBottom
           Left = 0
           Height = 76
-          Top = 145
-          Width = 2135
+          Top = 149
+          Width = 2100
           AllowPanning = False
           AllowZoom = False
           AxisList = <          
@@ -2862,8 +2862,8 @@ object App: TApp
           AnchorSideBottom.Side = asrBottom
           Left = 0
           Height = 60
-          Top = 78
-          Width = 2135
+          Top = 80
+          Width = 2100
           AllowPanning = False
           AllowZoom = False
           AxisList = <          
@@ -2930,7 +2930,7 @@ object App: TApp
           Left = 0
           Height = 63
           Top = 10
-          Width = 2135
+          Width = 2100
           AllowPanning = False
           AllowZoom = False
           AxisList = <          
@@ -2999,8 +2999,8 @@ object App: TApp
           Cursor = crVSplit
           Left = 0
           Height = 9
-          Top = 584
-          Width = 2132
+          Top = 599
+          Width = 2097
           Align = alNone
           Anchors = [akLeft, akRight]
           ResizeAnchor = akBottom
@@ -3012,8 +3012,8 @@ object App: TApp
           Cursor = crVSplit
           Left = 0
           Height = 9
-          Top = 486
-          Width = 2132
+          Top = 498
+          Width = 2097
           Align = alNone
           Anchors = [akLeft, akRight]
           ResizeAnchor = akBottom
@@ -3025,8 +3025,8 @@ object App: TApp
           Cursor = crVSplit
           Left = 0
           Height = 9
-          Top = 409
-          Width = 2132
+          Top = 418
+          Width = 2097
           Align = alNone
           Anchors = [akLeft, akRight]
           ResizeAnchor = akBottom
@@ -3038,8 +3038,8 @@ object App: TApp
           Cursor = crVSplit
           Left = 0
           Height = 9
-          Top = 322
-          Width = 2132
+          Top = 329
+          Width = 2097
           Align = alNone
           Anchors = [akLeft, akRight]
           ResizeAnchor = akBottom
@@ -3051,8 +3051,8 @@ object App: TApp
           Cursor = crVSplit
           Left = 0
           Height = 9
-          Top = 233
-          Width = 2132
+          Top = 238
+          Width = 2097
           Align = alNone
           Anchors = [akLeft, akRight]
           ResizeAnchor = akBottom
@@ -3064,8 +3064,8 @@ object App: TApp
           Cursor = crVSplit
           Left = 0
           Height = 9
-          Top = 145
-          Width = 2132
+          Top = 149
+          Width = 2097
           Align = alNone
           Anchors = [akLeft, akRight]
           ResizeAnchor = akBottom
@@ -3077,8 +3077,8 @@ object App: TApp
           Cursor = crVSplit
           Left = 0
           Height = 9
-          Top = 78
-          Width = 2132
+          Top = 80
+          Width = 2097
           Align = alNone
           Anchors = [akLeft, akRight]
           ResizeAnchor = akBottom
@@ -3091,7 +3091,7 @@ object App: TApp
           Left = 0
           Height = 9
           Top = 10
-          Width = 2132
+          Width = 2097
           Align = alNone
           Anchors = [akLeft, akRight]
           ResizeAnchor = akBottom
@@ -3108,10 +3108,10 @@ object App: TApp
         TabOrder = 7
       end
       object ScreenShot: TImage
-        Left = 1792
+        Left = 1757
         Height = 38
         Hint = 'Charts to clipboard'
-        Top = 920
+        Top = 941
         Width = 38
         Anchors = [akRight, akBottom]
         ParentShowHint = False
@@ -3171,9 +3171,9 @@ object App: TApp
         OnClick = ScreenShotClick
       end
       object ScreenShotFlash: TImage
-        Left = 1792
+        Left = 1757
         Height = 38
-        Top = 921
+        Top = 942
         Width = 38
         Anchors = [akRight, akBottom]
         Picture.Data = {
@@ -3323,7 +3323,7 @@ object App: TApp
         OnChange = KeepDistanceChange
       end
       object CropBtn: TButton
-        Left = 1968
+        Left = 1960
         Height = 38
         Top = 4
         Width = 60
@@ -3342,7 +3342,7 @@ object App: TApp
         TabOrder = 12
       end
       object RemoveLabelsBtn: TImage
-        Left = 564
+        Left = 576
         Height = 38
         Hint = 'Remove labels'
         Top = 4
@@ -3410,10 +3410,10 @@ object App: TApp
         TabOrder = 13
       end
       object CloseCharts: TImage
-        Left = 1920
+        Left = 1885
         Height = 38
         Hint = 'Close all charts'
-        Top = 921
+        Top = 942
         Width = 42
         Anchors = [akRight, akBottom]
         ParentShowHint = False
@@ -3507,9 +3507,9 @@ object App: TApp
         OnClick = CloseChartsClick
       end
       object Calculator: TImage
-        Left = 1736
+        Left = 1701
         Height = 38
-        Top = 921
+        Top = 942
         Width = 38
         Anchors = [akRight, akBottom]
         Picture.Data = {
@@ -3590,7 +3590,7 @@ object App: TApp
       object AnalyzeBtn: TButton
         Left = 1024
         Height = 38
-        Top = 919
+        Top = 940
         Width = 113
         Anchors = [akLeft, akBottom]
         Caption = 'Analyze'
@@ -3601,7 +3601,7 @@ object App: TApp
       object LogicAnalyzerCh: TCheckBox
         Left = 640
         Height = 32
-        Top = 920
+        Top = 941
         Width = 149
         Anchors = [akLeft, akBottom]
         Caption = 'Logic analyzer'
@@ -3617,7 +3617,7 @@ object App: TApp
       object LogicTolerance: TFloatSpinEdit
         Left = 912
         Height = 33
-        Top = 923
+        Top = 944
         Width = 96
         Anchors = [akLeft, akBottom]
         MaxValue = 100
@@ -3628,7 +3628,7 @@ object App: TApp
       object ToleranceLbl: TLabel
         Left = 824
         Height = 25
-        Top = 927
+        Top = 948
         Width = 77
         Anchors = [akLeft, akBottom]
         Caption = 'Tolerance:'
@@ -3637,7 +3637,7 @@ object App: TApp
       object PointerSize: TSpinEdit
         Left = 1200
         Height = 33
-        Top = 925
+        Top = 946
         Width = 64
         Anchors = [akLeft, akBottom]
         MaxValue = 50
@@ -3650,7 +3650,7 @@ object App: TApp
       object SizeLbl: TLabel
         Left = 1155
         Height = 25
-        Top = 927
+        Top = 948
         Width = 31
         Anchors = [akLeft, akBottom]
         Caption = 'Size'
@@ -3659,7 +3659,7 @@ object App: TApp
       object FindPacketBtn: TButton
         Left = 1280
         Height = 38
-        Top = 919
+        Top = 940
         Width = 128
         Anchors = [akLeft, akBottom]
         Caption = 'Find packets'
@@ -3670,7 +3670,7 @@ object App: TApp
       object SaveResultBtn: TButton
         Left = 1416
         Height = 38
-        Top = 921
+        Top = 942
         Width = 128
         Anchors = [akLeft, akBottom]
         Caption = 'Save result'
@@ -3688,10 +3688,10 @@ object App: TApp
         OnChange = InvertedChChange
       end
       object SaveScreenshotBtn: TImage
-        Left = 1848
+        Left = 1813
         Height = 38
         Hint = 'Save screenshot'
-        Top = 919
+        Top = 940
         Width = 38
         Anchors = [akRight, akBottom]
         ParentShowHint = False
@@ -3760,15 +3760,64 @@ object App: TApp
         ShowHint = True
         OnClick = SaveScreenshotBtnClick
       end
+      object Label27: TLabel
+        Left = 2040
+        Height = 25
+        Top = 8
+        Width = 48
+        Caption = 'UTC +'
+        Font.CharSet = ANSI_CHARSET
+        Font.Color = clBlack
+        Font.Pitch = fpVariable
+        Font.Quality = fqDraft
+        ParentColor = False
+        ParentFont = False
+      end
+      object LocalTime: TSpinEdit
+        Left = 2092
+        Height = 33
+        Top = 4
+        Width = 75
+        Font.CharSet = ANSI_CHARSET
+        Font.Color = clBlack
+        Font.Pitch = fpVariable
+        Font.Quality = fqDraft
+        ParentFont = False
+        TabOrder = 24
+      end
+      object SekectedChart: TLabel
+        Left = 451
+        Height = 28
+        Top = 20
+        Width = 11
+        Caption = '0'
+        Font.CharSet = ANSI_CHARSET
+        Font.Height = -20
+        Font.Name = 'Segoe UI Semibold'
+        Font.Pitch = fpVariable
+        Font.Quality = fqDraft
+        Font.Style = [fsBold]
+        ParentFont = False
+      end
+      object IndivisualZoom: TCheckBox
+        Left = 446
+        Height = 24
+        Hint = 'Selected chart vertical zoom'
+        Top = 2
+        Width = 25
+        ParentShowHint = False
+        ShowHint = True
+        TabOrder = 25
+      end
     end
     object OptionsPage: TTabSheet
       Caption = 'Options'
-      ClientHeight = 961
-      ClientWidth = 2138
+      ClientHeight = 982
+      ClientWidth = 2103
       object GroupBox2: TGroupBox
         Left = 12
         Height = 192
-        Top = 348
+        Top = 388
         Width = 470
         Caption = 'Vertical line parameters'
         ClientHeight = 162
@@ -3857,7 +3906,7 @@ object App: TApp
       object GroupBox3: TGroupBox
         Left = 12
         Height = 192
-        Top = 552
+        Top = 592
         Width = 470
         Caption = 'Horizontal line parameters'
         ClientHeight = 162
@@ -4025,11 +4074,11 @@ object App: TApp
       end
       object GroupBox1: TGroupBox
         Left = 12
-        Height = 324
+        Height = 364
         Top = 12
         Width = 471
         Caption = 'Charts parameters'
-        ClientHeight = 294
+        ClientHeight = 334
         ClientWidth = 467
         ParentBackground = False
         TabOrder = 4
@@ -4179,6 +4228,14 @@ object App: TApp
           TabOrder = 5
           OnChange = ColorsSyncChange
         end
+        object OneChart_OneColor: TCheckBox
+          Left = 12
+          Height = 29
+          Top = 296
+          Width = 194
+          Caption = 'One chart - one color'
+          TabOrder = 6
+        end
       end
       object Memo1: TMemo
         Left = 992
@@ -4209,7 +4266,7 @@ object App: TApp
   end
   object ChartToolset1: TChartToolset
     Left = 800
-    Top = 878
+    Top = 880
     object ChartToolset1ZoomMouseWheelTool1: TZoomMouseWheelTool
       Shift = [ssAlt]
       ZoomFactor = 1.1
@@ -4236,7 +4293,6 @@ object App: TApp
     end
     object ChartToolset1UserDefinedTool1: TUserDefinedTool
       Shift = [ssRight]
-      OnAfterKeyDown = ChartToolset1UserDefinedTool1AfterKeyDown
       OnAfterMouseDown = ChartToolset1UserDefinedTool1AfterMouseDown
     end
     object ChartToolset1DataPointHintTool1: TDataPointHintTool

@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ComCtrls, DateUtils,
-  UserTypes;
+  UserTypes, SIBRParam;
 
 function CSVParser(Tff_Ver: Byte): TFrameRecords;
 
@@ -67,6 +67,9 @@ begin
   DateTime:= Now();
   TimePos:= 0;
   nPos:= 0;
+  CalData:= Nil;
+  CalSerial:= 0;
+  TFFSerial:= 0;
   ProgressInit(100, 'CSV Parsing');
   PrevPercent:= 0;
   try

@@ -216,6 +216,7 @@ begin
   if App.ColorsSync.Checked then Chart:= 0
   else Chart:= GetChartNumber(LineSerieName) - 1;
   Serie:= StrToInt(MidStr(LineSerieName, 12, 1)) - 1;
+  if App.OneChart_OneColor .Checked then Serie:= 0;
   Result:= ChartColors[GetColorIndex(Serie + Chart)];
 end;
 

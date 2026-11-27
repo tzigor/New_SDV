@@ -1,7 +1,7 @@
 object ParamOptionsForm: TParamOptionsForm
-  Left = 4115
+  Left = 4412
   Height = 650
-  Top = -349
+  Top = -294
   Width = 444
   BorderIcons = []
   BorderStyle = bsDialog

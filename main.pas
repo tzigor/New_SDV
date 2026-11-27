@@ -5,7 +5,7 @@ unit Main;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ComCtrls, StdCtrls,
+  Classes, SysUtils, LazSysUtils, Forms, Controls, Graphics, Dialogs, ComCtrls, StdCtrls,
   Buttons, TffObjects, Utils, UserTypes, ParseBinDb, LCLType, ExtCtrls, Menus,
   ColorBox, TAGraph, TAIntervalSources, TATools, TAChartExtentLink, TASeries,
   StrUtils, DateTimePicker, channelsform, ChartUtils, LineSerieUtils, Types,
@@ -23,6 +23,11 @@ type
     AllocateArea: TDataPointDistanceTool;
     AnalyzeBtn: TButton;
     ChartToolset1ZoomDragTool2: TZoomDragTool;
+    IndivisualZoom: TCheckBox;
+    SekectedChart: TLabel;
+    OneChart_OneColor: TCheckBox;
+    Label27: TLabel;
+    LocalTime: TSpinEdit;
     SaveScreenshotBtn: TImage;
     InvertedCh: TCheckBox;
     Image1: TImage;
@@ -235,11 +240,7 @@ type
       APoint: TPoint);
     procedure ChartToolset1PanDragTool1AfterMouseUp(ATool: TChartTool;
       APoint: TPoint);
-    procedure ChartToolset1UserDefinedTool1AfterKeyDown(ATool: TChartTool;
-      APoint: TPoint);
     procedure ChartToolset1UserDefinedTool1AfterMouseDown(ATool: TChartTool;
-      APoint: TPoint);
-    procedure ChartToolset1UserDefinedTool2AfterKeyDown(ATool: TChartTool;
       APoint: TPoint);
     procedure ChartToolset1UserDefinedTool2AfterMouseDown(ATool: TChartTool;
       APoint: TPoint);
@@ -316,6 +317,7 @@ var
   App: TApp;
 
   CommandPromptProcessed : Boolean = False;
+  ChartOptionsFormActivated : Boolean = False;
 
   wCurveStyle        : TCurveStyle; { temporary serie line & pointer style }
 
@@ -326,6 +328,8 @@ var
   UpperLevelSerieData  : TConstantLine;
   LowerLevelSerieClock : TConstantLine;
   LowerLevelSerieData  : TConstantLine;
+
+  CurrentListBox     : TListBox;
 
   ErrorCode          : Byte;
   CurrentOpenedFile  : String;
@@ -344,6 +348,7 @@ var
   HorLineCount       : Byte = 0;
   CurrentChart       : Byte = 0;
   CurrentSource      : Byte = 0;
+  CurrentSourceType  : Byte;
   CurrentSerie       : Byte = 1;
   ParametersUnits    : Array[1..MAX_CHART_NUMBER, 1..MAX_SERIE_NUMBER] of String;
   StartDateTime      : TDateTime = 0;
@@ -384,8 +389,10 @@ var
 
   { SIB-R special variables }
   IsSIBR             : Boolean;
+  ResParameter       : Boolean;
   ResParamPosition   : Integer;
   BHTPosition        : Integer;
+  CalDataOffset      : LongWord = 0;
 
   NavigationMode     : Byte;
   SavedDateTimePoint : TDateTime;  { Date/Time point for time synchronization }
@@ -412,7 +419,7 @@ implementation
 { TApp }
 
 uses
-  TADrawerSVG, TADrawerCanvas;
+  TADrawerSVG, TADrawerCanvas, SIBRParam, CalibrationsForm;
 
 var
    AProcess: TProcess;
@@ -424,6 +431,7 @@ var i, j      : Byte;
     sUserPath : String;
 begin
   KeyPreview:= True;
+  //LocalTime.Value:= HoursBetween(nowUTC(), now());
   DecimalSeparator:= '.';
   SetDefaultLang('en');
   GetLocaleFormatSettings($409, DefaultFormatSettings);
@@ -837,7 +845,10 @@ begin
 end;
 
 procedure FillChannelList();
-var i : Integer;
+var i               : Integer;
+    ComplexAmplr    : Single = 0;
+    ComplexAmplx    : Single = 0;
+    ComplexAmpIndex : Word = 256;
 begin
   ShowChannelForm.ChannelList.Clear;
   IsSIBR:= False;
@@ -849,11 +860,28 @@ begin
     end;
     if DataSources[CurrentSource].TFFDataChannels[i].DLIS = 'BHT' then BHTPosition:= i;
   end;
-  if IsSIBR then begin
+  if IsSIBR then begin;
      ShowChannelForm.ChannelList.Width:= ShowChannelForm.Width Div 2;
      ShowChannelForm.SIBRParamList.Visible:= True;
      ShowChannelForm.SIBRParamLbl.Visible:= True;
      ShowChannelForm.Splitter1.Visible:= True;
+     if DataSources[CurrentSource].CalSerial > 0 then begin
+        for i:=0 to 95 do begin
+          Move(DataSources[CurrentSource].CalData[ComplexAmpIndex + i * 8], ComplexAmplr, 4);
+          Move(DataSources[CurrentSource].CalData[ComplexAmpIndex + i * 8 + 4], ComplexAmplx, 4);
+          CalCoefficients[i].re:= ComplexAmplr;
+          CalCoefficients[i].im:= ComplexAmplx;
+        end;
+       CalibrationFormUpdate();
+       ShowChannelForm.SaveCalBtn.Visible:= True;
+       ShowChannelForm.LoadCalBtn.Visible:= True;
+       ShowChannelForm.ShowCalBtn.Visible:= True;
+     end
+     else begin
+        ShowChannelForm.SaveCalBtn.Visible:= False;
+        ShowChannelForm.LoadCalBtn.Visible:= False;
+        ShowChannelForm.ShowCalBtn.Visible:= False;
+     end;
   end
   else begin
      ShowChannelForm.ChannelList.Width:= ShowChannelForm.Width - 26;
@@ -1262,29 +1290,20 @@ begin
   DateTimeLine.Repaint;
 end;
 
-procedure TApp.ChartToolset1UserDefinedTool1AfterKeyDown(ATool: TChartTool;
-  APoint: TPoint);
-begin
-
-end;
-
 procedure TApp.ChartToolset1UserDefinedTool1AfterMouseDown(ATool: TChartTool;
   APoint: TPoint);
 begin
   SelectedChart:= GetChartNumber(ATool.Chart.Name);
+  SekectedChart.Caption:= IntToStr(SelectedChart);
   NavigationForm.ChartNavPanel1.Chart:= ATool.Chart;
   PopupMenu1.PopUp;
-end;
-
-procedure TApp.ChartToolset1UserDefinedTool2AfterKeyDown(ATool: TChartTool;
-  APoint: TPoint);
-begin
-
 end;
 
 procedure TApp.ChartToolset1UserDefinedTool2AfterMouseDown(ATool: TChartTool;
   APoint: TPoint);
 begin
+  SelectedChart:= GetChartNumber(ATool.Chart.Name);
+  SekectedChart.Caption:= IntToStr(SelectedChart);
   NavigationForm.ChartNavPanel1.Chart:= ATool.Chart;
 end;
 
@@ -1393,6 +1412,8 @@ end;
 procedure TApp.Chart2Click(Sender: TObject);
 begin
   NavigationForm.ChartNavPanel1.Chart:= Chart2;
+  SelectedChart:= GetChartNumber(Chart2.Name);
+  SekectedChart.Caption:= IntToStr(SelectedChart);
   if DrawCutAreaBG then begin
     DrawCutAreaBG:= False;
     RepaintAll();
@@ -1402,6 +1423,8 @@ end;
 procedure TApp.Chart3Click(Sender: TObject);
 begin
   NavigationForm.ChartNavPanel1.Chart:= Chart3;
+  SelectedChart:= GetChartNumber(Chart3.Name);
+  SekectedChart.Caption:= IntToStr(SelectedChart);
   if DrawCutAreaBG then begin
     DrawCutAreaBG:= False;
     RepaintAll();
@@ -1411,6 +1434,8 @@ end;
 procedure TApp.Chart4Click(Sender: TObject);
 begin
   NavigationForm.ChartNavPanel1.Chart:= Chart4;
+  SelectedChart:= GetChartNumber(Chart4.Name);
+  SekectedChart.Caption:= IntToStr(SelectedChart);
   if DrawCutAreaBG then begin
     DrawCutAreaBG:= False;
     RepaintAll();
@@ -1420,6 +1445,8 @@ end;
 procedure TApp.Chart5Click(Sender: TObject);
 begin
   NavigationForm.ChartNavPanel1.Chart:= Chart5;
+  SelectedChart:= GetChartNumber(Chart5.Name);
+  SekectedChart.Caption:= IntToStr(SelectedChart);
   if DrawCutAreaBG then begin
     DrawCutAreaBG:= False;
     RepaintAll();
@@ -1429,6 +1456,8 @@ end;
 procedure TApp.Chart6Click(Sender: TObject);
 begin
   NavigationForm.ChartNavPanel1.Chart:= Chart6;
+  SelectedChart:= GetChartNumber(Chart6.Name);
+  SekectedChart.Caption:= IntToStr(SelectedChart);
   if DrawCutAreaBG then begin
     DrawCutAreaBG:= False;
     RepaintAll();
@@ -1438,6 +1467,8 @@ end;
 procedure TApp.Chart7Click(Sender: TObject);
 begin
   NavigationForm.ChartNavPanel1.Chart:= Chart7;
+  SelectedChart:= GetChartNumber(Chart7.Name);
+  SekectedChart.Caption:= IntToStr(SelectedChart);
   if DrawCutAreaBG then begin
     DrawCutAreaBG:= False;
     RepaintAll();
@@ -1447,6 +1478,8 @@ end;
 procedure TApp.Chart8Click(Sender: TObject);
 begin
   NavigationForm.ChartNavPanel1.Chart:= Chart8;
+  SelectedChart:= GetChartNumber(Chart8.Name);
+  SekectedChart.Caption:= IntToStr(SelectedChart);
   if DrawCutAreaBG then begin
     DrawCutAreaBG:= False;
     RepaintAll();
@@ -1600,8 +1633,8 @@ procedure TApp.Chart1AxisList0GetMarkText(Sender: TObject; var AText: String;
   AMark: Double);
 var AfterDot: Byte;
 begin
-   if Abs(AMark) > 1000000 then AText:= FloatToStrF(AMark, ffExponent, 0, 0)
-   else begin
+  if (Abs(AMark) > 1000000) And ChartOptionsForm.ExponentMarks.Checked then AText:= FloatToStrF(AMark, ffExponent, 0, 0)
+  else begin
      if Abs(AMark) < 1 then AfterDot:= 5
      else if Abs(AMark) < 100 then AfterDot:= 3
           else if Abs(AMark) < 1000 then AfterDot:= 2
@@ -1610,7 +1643,7 @@ begin
 
      AText:= FloatToStrF(AMark, ffFixed, 12, AfterDot);
    end;
-   if AMark = 0 then AText:= '0';
+  if AMark = 0 then AText:= '0';
 end;
 
 procedure TApp.Chart1BeforeDrawBackWall(ASender: TChart; ACanvas: TCanvas;
@@ -1633,6 +1666,8 @@ end;
 procedure TApp.Chart1Click(Sender: TObject);
 begin
   NavigationForm.ChartNavPanel1.Chart:= Chart1;
+  SelectedChart:= GetChartNumber(Chart1.Name);
+  SekectedChart.Caption:= IntToStr(SelectedChart);
   if DrawCutAreaBG then begin
     DrawCutAreaBG:= False;
     RepaintAll();
@@ -1750,7 +1785,8 @@ end;
 procedure TApp.FitYClick(Sender: TObject);
 var i: Byte;
 begin
-  for i:=1 to MAX_CHART_NUMBER do ZoomChartCurrentExtent(GetChart(i));
+  if IndivisualZoom.Checked then ZoomChartCurrentExtent(GetChart(SelectedChart))
+  else for i:=1 to MAX_CHART_NUMBER do ZoomChartCurrentExtent(GetChart(i));
 end;
 
 procedure TApp.FormClose(Sender: TObject; var CloseAction: TCloseAction);
@@ -1759,11 +1795,15 @@ begin
 end;
 
 procedure TApp.FitXYClick(Sender: TObject);
+var IndivisualZoomState : Boolean;
 begin
+  IndivisualZoomState:= IndivisualZoom.Checked;
+  IndivisualZoom.Checked:= False;
   FitXClick(Sender);
   Application.ProcessMessages;
   FitYClick(Sender);
   Application.ProcessMessages;
+  IndivisualZoom.Checked:= IndivisualZoomState;
 end;
 
 procedure TApp.DistanceToolGetDistanceText(ASender: TDataPointDistanceTool;

@@ -13,7 +13,8 @@ uses
   Forms, tachartlazaruspkg, tachartaggpas, datetimectrls, lazcontrols,
   printer4lazarus, Main, UserTypes, Utils, TffObjects, ParseBinDb, ChannelsForm,
   LineSerieUtils, ParamOptions, LimitsForm, SIBRParam, HorLineOptions,
-  ParameterSet, ParseCSV, ChartOptions, Navigation, LogicChannels
+  ParameterSet, ParseCSV, ChartOptions, Navigation, LogicChannels, ProbeModel,
+  P2CUnit, a2c_unit, CalibrationsForm, ProbeToC, ComplexUtils, ChartRangeForm
   { you can add units after this };
 
 {$R *.res}
@@ -31,6 +32,7 @@ begin
   Application.CreateForm(TChartOptionsForm, ChartOptionsForm);
   Application.CreateForm(TNavigationForm, NavigationForm);
   Application.CreateForm(TLogicChannelForm, LogicChannelForm);
+  Application.CreateForm(TCalibrationForm, CalibrationForm);
   Application.Run;
 end.
 

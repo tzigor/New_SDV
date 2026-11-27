@@ -5,7 +5,7 @@ unit UserTypes;
 interface
 
 uses
-  Classes, SysUtils, Graphics, TASeries, TATypes, LCLType, TAGraph;
+  Classes, SysUtils, Graphics, TASeries, TATypes, LCLType, TAGraph, uComplex;
 
 Const
   SystemChannels: array of String = ('STATUS.SIBR.LO', 'STATUS.SIBR.HI', 'ESTATUS.SIBR.LO', 'ESTATUS.SIBR.HI', 'TEMP_CTRL', 'AX', 'AY', 'AZ', 'RES1', 'RES4', 'RES5', 'BHT', 'BHP', 'V1P', 'V2P', 'VTERM', 'ADC_VOFST', 'ADC_VREF');
@@ -14,10 +14,10 @@ Const
   PhaseChannels: array of String = ('PR1C0F1','PR2C0F1','PR1C0F2','PR2C0F2','PR1T0F1','PR2T0F1','PR1T0F2','PR2T0F2','PR1T1F1','PR2T1F1','PR1T1F2','PR2T1F2','PR1T2F1','PR2T2F1','PR1T2F2','PR2T2F2','PR1T3F1','PR2T3F1','PR1T3F2','PR2T3F2');
   AmplitudesChannelsExt: array of String = ('Ampl_R1T0F1','Ampl_R2T0F1','Ampl_R1T0F2','Ampl_R2T0F2','Ampl_R1T1F1','Ampl_R2T1F1','Ampl_R1T1F2','Ampl_R2T1F2','Ampl_R1T2F1','Ampl_R2T2F1','Ampl_R1T2F2','Ampl_R2T2F2','Ampl_R1T3F1','Ampl_R2T3F1','Ampl_R1T3F2','Ampl_R2T3F2');
   PhaseChannelsExt: array of String = ('Phase_R1T0F1','Phase_R2T0F1','Phase_R1T0F2','Phase_R2T0F2','Phase_R1T1F1','Phase_R2T1F1','Phase_R1T1F2','Phase_R2T1F2','Phase_R1T2F1','Phase_R2T2F1','Phase_R1T2F2','Phase_R2T2F2','Phase_R1T3F1','Phase_R2T3F1','Phase_R1T3F2','Phase_R2T3F2');
-  CondChannels: array of String = ('A16L_UNC', 'A22L_UNC', 'A34L_UNC', 'P16L_UNC', 'P22L_UNC', 'P34L_UNC', 'A16H_UNC', 'A22H_UNC', 'A34H_UNC', 'P16H_UNC', 'P22H_UNC', 'P34H_UNC');
+  CondChannels: array of String = ('A0L_UNC', 'A16L_UNC', 'A22L_UNC', 'A34L_UNC', 'P0L_UNC', 'P16L_UNC', 'P22L_UNC', 'P34L_UNC', 'A0H_UNC', 'A16H_UNC', 'A22H_UNC', 'A34H_UNC', 'P0H_UNC', 'P16H_UNC', 'P22H_UNC', 'P34H_UNC');
   CondCompChannels: array of String = ('A16L_COMP', 'A22L_COMP', 'A34L_COMP', 'P16L_COMP', 'P22L_COMP', 'P34L_COMP', 'A16H_COMP', 'A22H_COMP', 'A34H_COMP', 'P16H_COMP', 'P22H_COMP', 'P34H_COMP');
   CondCompChannelsExt: array of String = ('Sodne_A16L', 'Sodne_A22L', 'Sodne_A34L', 'Sodne_P16L', 'Sodne_P22L', 'Sodne_P34L', 'Sodne_A16H', 'Sodne_A22H', 'Sodne_A34H', 'Sodne_P16H', 'Sodne_P22H', 'Sodne_P34H');
-  a: array[1..3, 1..3] of real = ((2/3, 1/2, -1/6), (1/3, 1/2, 1/6), (-1/3, 1/2, 5/6));
+  CondResChannels: array of String = ('A16L_Resistivity', 'A22L_Resistivity', 'A34L_Resistivity', 'A16H_Resistivity', 'A22H_Resistivity', 'A34H_Resistivity', 'P16L_Resistivity', 'P22L_Resistivity', 'P34L_Resistivity', 'P16H_Resistivity', 'P22H_Resistivity', 'P34H_Resistivity');
 
   NewLine = #13#10;
   Tab     = #09;
@@ -78,6 +78,8 @@ Type
   ParamString = String[24];
   NameString  = String[64];
 
+  TMatrix3 = array[1..3, 1..3] of Double;
+
   TMinMax = record
     Min : Double;
     Max : Double;
@@ -100,11 +102,17 @@ Type
   end;
 
   TFrameRecords = array of TFrameRecord;
+  TCalArray = array[0..95] of Complex;
 
   TDataSource = record
-     SourceName       : String;
-     TFFDataChannels  : TTFFDataChannels;
-     FrameRecords     : TFrameRecords;
+     SourceName           : String;
+     SourceType           : Byte; {1 - Bin-Db, 2 - CSV}
+     TFFDataChannels      : TTFFDataChannels;
+     FrameRecords         : TFrameRecords;
+     CalData              : TBytes;
+     CalSerial            : Word;
+     TFFSerial            : Word;
+     CalDate              : String;
   end;
 
   TDataSources = array of TDataSource;
@@ -125,6 +133,9 @@ Type
     Name: NameString;
     ParamSet: array[1..8, 1..8] of ParamString;
   end;
+
+  const
+    a: TMatrix3 = ((2/3, 1/2, -1/6), (1/3, 1/2, 1/6), (-1/3, 1/2, 5/6));
 
   Const SWLo: array of String = (
       '+24V_CTRL out of range ±30%',

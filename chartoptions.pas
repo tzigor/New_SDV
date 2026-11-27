@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, Spin,
-  IniPropStorage, ColorBox, TAGraph, TACustomSource;
+  IniPropStorage, ColorBox, TAGraph, TACustomSource, TAChartUtils;
 
 type
 
@@ -15,8 +15,9 @@ type
   TChartOptionsForm = class(TForm)
     Button1: TButton;
     AtDataOnly: TCheckBox;
+    ExponentMarks: TCheckBox;
     GChartBGColor: TColorBox;
-    IniPropStorage1: TIniPropStorage;
+    IniPropStorage2: TIniPropStorage;
     Label4: TLabel;
     Label5: TLabel;
     LogBase: TFloatSpinEdit;
@@ -31,6 +32,9 @@ type
     IntervalCount: TSpinEdit;
     procedure AtDataOnlyChange(Sender: TObject);
     procedure Button1Click(Sender: TObject);
+    procedure ExponentMarksChange(Sender: TObject);
+    procedure FormActivate(Sender: TObject);
+    procedure FormPaint(Sender: TObject);
     procedure GChartBGColorChange(Sender: TObject);
     procedure IntervalCountChange(Sender: TObject);
     procedure LogarithmicChkChange(Sender: TObject);
@@ -60,6 +64,34 @@ uses
 procedure TChartOptionsForm.Button1Click(Sender: TObject);
 begin
   Close;
+end;
+
+procedure TChartOptionsForm.ExponentMarksChange(Sender: TObject);
+begin
+  GetChart(SelectedChart).Repaint;
+end;
+
+procedure TChartOptionsForm.FormActivate(Sender: TObject);
+var Chart : TChart;
+    dr    : TDoubleRect;
+begin
+  Caption:= 'Chart ' + IntToStr(SelectedChart);
+  Chart:= GetChart(SelectedChart);
+  dr:= Chart.LogicalExtent;
+  RangeMin.Value:= dr.a.Y;
+  RangeMax.Value:= dr.b.Y;
+  ChartOptionsFormActivated:= True;
+end;
+
+procedure TChartOptionsForm.FormPaint(Sender: TObject);
+var Chart : TChart;
+    dr    : TDoubleRect;
+begin
+  Chart:= GetChart(SelectedChart);
+  dr:= Chart.LogicalExtent;
+  RangeMin.Value:= dr.a.Y;
+  RangeMax.Value:= dr.b.Y;
+  ChartOptionsFormActivated:= True;
 end;
 
 procedure TChartOptionsForm.GChartBGColorChange(Sender: TObject);
@@ -98,16 +130,34 @@ end;
 
 procedure TChartOptionsForm.RangeMaxChange(Sender: TObject);
 var Chart: TChart;
+   dr    : TDoubleRect;
 begin
-  Chart:= GetChart(SelectedChart);
-  Chart.AxisList[0].Range.Max:= RangeMax.Value;
+  if (SelectedChart > 0) then begin
+    Chart:= GetChart(SelectedChart);
+    //Chart.AxisList[0].Range.Max:= RangeMax.Value;
+    //Chart.Extent.XMax:= RangeMax.Value;
+
+    dr:= Chart.LogicalExtent;
+    dr.b.Y:= RangeMax.Value;
+    Chart.LogicalExtent:= dr;
+
+  end;
 end;
 
 procedure TChartOptionsForm.RangeMinChange(Sender: TObject);
 var Chart: TChart;
+   dr    : TDoubleRect;
 begin
-  Chart:= GetChart(SelectedChart);
-  Chart.AxisList[0].Range.Min:= RangeMin.Value;
+  if (SelectedChart > 0) then begin
+    Chart:= GetChart(SelectedChart);
+    //Chart.AxisList[0].Range.Min:= RangeMin.Value;
+    //Chart.Extent.XMin:= RangeMin.Value;
+
+    dr:= Chart.LogicalExtent;
+    dr.a.Y:= RangeMin.Value;
+    Chart.LogicalExtent:= dr;
+
+  end;
 end;
 
 procedure TChartOptionsForm.IntervalCountChange(Sender: TObject);
@@ -120,18 +170,20 @@ begin
 end;
 
 procedure TChartOptionsForm.UseRangeChkChange(Sender: TObject);
-var Chart: TChart;
+var Chart : TChart;
+    dr    : TDoubleRect;
 begin
-  Chart:= GetChart(SelectedChart);
-  RangeMin.Enabled:= UseRangeChk.Checked;
-  RangeMax.Enabled:= UseRangeChk.Checked;
-  IntervalCount.Enabled:= UseRangeChk.Checked;
-  Chart.AxisList[0].Range.UseMin:= UseRangeChk.Checked;
-  Chart.AxisList[0].Range.UseMax:= UseRangeChk.Checked;
-  RangeMin.Value:= Chart.AxisList[0].Range.Min;
-  RangeMax.Value:= Chart.AxisList[0].Range.Max;
-  if UseRangeChk.Checked then Chart.AxisList[0].Intervals.Options:= [aipUseCount]
-  else ChartDefaultSettings(Chart);
+  if ChartOptionsFormActivated then begin
+    Chart:= GetChart(SelectedChart);
+    dr:= Chart.LogicalExtent;
+    RangeMin.Value:= dr.a.Y;
+    RangeMax.Value:= dr.b.Y;
+    RangeMin.Enabled:= UseRangeChk.Checked;
+    RangeMax.Enabled:= UseRangeChk.Checked;
+    IntervalCount.Enabled:= UseRangeChk.Checked;
+    if UseRangeChk.Checked then Chart.AxisList[0].Intervals.Options:= [aipUseCount]
+    else ChartDefaultSettings(Chart);
+  end;
 end;
 
 procedure TChartOptionsForm.YInvertedChkChange(Sender: TObject);

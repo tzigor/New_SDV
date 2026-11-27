@@ -8,7 +8,7 @@ uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, Buttons,
   LineSerieUtils, ChartUtils, TASeries, LCLType, ComCtrls, IniPropStorage,
   ExtCtrls, TAGraph, DateUtils, Types, StrUtils, TAChartUtils, ParameterSet,
-  SIBRParam, uComplex;
+  SIBRParam, uComplex, lazfileutils, Spin, CalibrationsForm;
 
 type
 
@@ -16,6 +16,8 @@ type
 
   TShowChannelForm = class(TForm)
     BHPtoPSI: TCheckBox;
+    LoadCalBtn: TButton;
+    SaveCalBtn: TButton;
     FindBox: TEdit;
     PrintToCSVbtn: TButton;
     Image1: TImage;
@@ -25,7 +27,7 @@ type
     ChannelList: TListBox;
     FastLabel: TLabel;
     FastMode: TCheckBox;
-    IniPropStorage1: TIniPropStorage;
+    IniPropStorage3: TIniPropStorage;
     Label1: TLabel;
     SaveDialog1: TSaveDialog;
     SIBRParamLbl: TLabel;
@@ -38,6 +40,8 @@ type
     SIBRParamList: TListBox;
     SlowLabel: TLabel;
     Splitter1: TSplitter;
+    ShowCalBtn: TToggleBox;
+    procedure ChannelListClick(Sender: TObject);
     procedure ChannelListDblClick(Sender: TObject);
     procedure ChannelListDrawItem(Control: TWinControl; Index: Integer;
       ARect: TRect; State: TOwnerDrawState);
@@ -55,9 +59,12 @@ type
     procedure Image1Click(Sender: TObject);
     procedure Image2Click(Sender: TObject);
     procedure Image3Click(Sender: TObject);
+    procedure LoadCalBtnClick(Sender: TObject);
     procedure MultiColumnsChange(Sender: TObject);
     procedure PrintToCSVbtnClick(Sender: TObject);
     procedure RecordsNumberChange(Sender: TObject);
+    procedure SaveCalBtnClick(Sender: TObject);
+    procedure ShowCalBtnChange(Sender: TObject);
     procedure SIBRParamListClick(Sender: TObject);
     procedure SIBRParamListDblClick(Sender: TObject);
     procedure SIBRParamListDrawItem(Control: TWinControl; Index: Integer;
@@ -339,6 +346,12 @@ begin
   end;
 end;
 
+procedure TShowChannelForm.ChannelListClick(Sender: TObject);
+begin
+  CurrentListBox:= ChannelList;
+  SIBRParamListActive:= False;
+end;
+
 procedure TShowChannelForm.SIBRParamListDblClick(Sender: TObject);
 var Status  : Integer;
 begin
@@ -455,6 +468,7 @@ begin
     CurrentSource:= FileList.ItemIndex;
     if Length(DataSources[CurrentSource].FrameRecords) > 50000 then FastMode.Checked:= True
     else FastMode.Checked:= False;
+    CurrentSourceType:= DataSources[CurrentSource].SourceType;
     FillChannelList();
   end;
   NewFileOpened:= False;
@@ -478,8 +492,9 @@ begin
   SetFastMode(ShowChannelForm.FastMode.Checked);
   for i:= 0 to 19 do ShowChannelForm.SIBRParamList.Items.Add(AmplitudesChannels[i]);
   for i:= 0 to 19 do ShowChannelForm.SIBRParamList.Items.Add(PhaseChannels[i]);
-  for i:= 0 to 11 do  ShowChannelForm.SIBRParamList.Items.Add(CondChannels[i]);
+  for i:= 0 to 15 do ShowChannelForm.SIBRParamList.Items.Add(CondChannels[i]);
   for i:= 0 to 11 do ShowChannelForm.SIBRParamList.Items.Add(CondCompChannels[i]);
+  for i:= 0 to 11 do ShowChannelForm.SIBRParamList.Items.Add(CondResChannels[i]);
 end;
 
 procedure TShowChannelForm.MultiColumnsChange(Sender: TObject);
@@ -505,9 +520,25 @@ begin
   FastModeDivider:= RecordsNumber.Position;
 end;
 
+procedure TShowChannelForm.SaveCalBtnClick(Sender: TObject);
+begin
+  SaveDialog1.FileName:= DataSources[CurrentSource].SourceName + '_Cal.bin';
+  if SaveDialog1.Execute then begin
+    SaveByteArray(DataSources[CurrentSource].CalData, SaveDialog1.FileName);
+    ShowMessage('Saved.');
+  end;
+end;
+
+procedure TShowChannelForm.ShowCalBtnChange(Sender: TObject);
+begin
+  CalibrationFormUpdate();
+  CalibrationForm.Show;
+end;
+
 procedure TShowChannelForm.SIBRParamListClick(Sender: TObject);
 begin
-
+  CurrentListBox:= SIBRParamList;
+  SIBRParamListActive:= True;
 end;
 
 procedure TShowChannelForm.SIBRParamListDrawItem(Control: TWinControl;
@@ -557,6 +588,51 @@ begin
      ParamSetFrm.SaveSet.Visible:= False;
      ParamSetFrm.LoadSet.Visible:= True;
      FillSetList();
+  end;
+end;
+
+procedure TShowChannelForm.LoadCalBtnClick(Sender: TObject);
+var
+  AStream         : TStream;
+  ADataLeft       : LongWord;
+  wBytes          : TBytes;
+  i               : Integer;
+  ComplexAmplr    : Single = 0;
+  ComplexAmplx    : Single = 0;
+  ComplexAmpIndex : Word = 256;
+begin
+  App.OpenDialog.Filter:= 'bin files|*.bin' + '|all files|*.*|';
+  App.OpenDialog.DefaultExt:= '.bin';
+  if App.OpenDialog.Execute then begin
+      AStream:= TFileStream.Create(App.OpenDialog.FileName, fmOpenRead or fmShareDenyWrite);
+      try
+        try
+          AStream.Position:= 0;
+          ADataLeft:= AStream.Size;
+          SetLength(wBytes, ADataLeft div SizeOf(Byte));
+          AStream.Read(PByte(wBytes)^, ADataLeft);
+          DataSources[CurrentSource].CalData:= nil;
+          DataSources[CurrentSource].CalData:= wBytes;
+
+          SetLength(DataSources[CurrentSource].CalDate, 8);
+          Move(wBytes[0], DataSources[CurrentSource].CalDate[1], 8);
+          Move(wBytes[48], DataSources[CurrentSource].CalSerial, 2);
+          for i:=0 to 95 do begin
+             Move(wBytes[ComplexAmpIndex + i * 8], ComplexAmplr, 4);
+             Move(wBytes[ComplexAmpIndex + i * 8 + 4], ComplexAmplx, 4);
+             CalCoefficients[i].re:= ComplexAmplr;
+             CalCoefficients[i].im:= ComplexAmplx;
+          end;
+
+          CalibrationFormUpdate();
+
+        except
+          on Exception : EStreamError do
+        end;
+      finally
+        wBytes:= Nil;
+        AStream.Free;
+      end;
   end;
 end;
 

@@ -1,7 +1,7 @@
 object HorLineForm: THorLineForm
   Left = 4155
   Height = 324
-  Top = -783
+  Top = -678
   Width = 447
   BorderIcons = [biSystemMenu]
   Caption = 'Horizontal Line Options'
